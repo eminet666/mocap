@@ -1,0 +1,28 @@
+{
+  "nom": "Unreal Mannequin",
+  "description": "Noms du mannequin UE5 (Manny/Quinn). Le mannequin UE4 n'a pas neck_02 : à retirer si besoin. À vérifier dans ton projet.",
+  "non_mappes": "garder",
+  "os": {
+    "Hips": "pelvis",
+    "Spine": "spine_01",
+    "Spine1": "spine_02",
+    "Spine2": "spine_03",
+    "Neck": "neck_01",
+    "Neck1": "neck_02",
+    "Head": "head",
+    "RightUpLeg": "thigh_r",
+    "RightLeg": "calf_r",
+    "RightFoot": "foot_r",
+    "RightShoulder": "clavicle_r",
+    "RightArm": "upperarm_r",
+    "RightForeArm": "lowerarm_r",
+    "RightHand": "hand_r",
+    "LeftUpLeg": "thigh_l",
+    "LeftLeg": "calf_l",
+    "LeftFoot": "foot_l",
+    "LeftShoulder": "clavicle_l",
+    "LeftArm": "upperarm_l",
+    "LeftForeArm": "lowerarm_l",
+    "LeftHand": "hand_l"
+  }
+}

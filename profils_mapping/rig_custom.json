@@ -1,0 +1,28 @@
+{
+  "nom": "Rig custom (modèle)",
+  "description": "Copie ce fichier, renomme-le, puis modifie les noms de DROITE (cible). Les noms de gauche sont ceux du BVH.",
+  "non_mappes": "garder",
+  "os": {
+    "Hips": "Hips",
+    "Spine": "Spine",
+    "Spine1": "Spine1",
+    "Spine2": "Spine2",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightUpLeg": "RightUpLeg",
+    "RightLeg": "RightLeg",
+    "RightFoot": "RightFoot",
+    "RightShoulder": "RightShoulder",
+    "RightArm": "RightArm",
+    "RightForeArm": "RightForeArm",
+    "RightHand": "RightHand",
+    "LeftUpLeg": "LeftUpLeg",
+    "LeftLeg": "LeftLeg",
+    "LeftFoot": "LeftFoot",
+    "LeftShoulder": "LeftShoulder",
+    "LeftArm": "LeftArm",
+    "LeftForeArm": "LeftForeArm",
+    "LeftHand": "LeftHand",
+    "Neck1": "Neck1"
+  }
+}

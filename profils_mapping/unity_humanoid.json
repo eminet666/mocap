@@ -1,0 +1,27 @@
+{
+  "nom": "Unity Humanoid",
+  "description": "Noms HumanBodyBones d'Unity. Neck1 n'a pas d'équivalent Humanoid : il est conservé tel quel.",
+  "non_mappes": "garder",
+  "os": {
+    "Hips": "Hips",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Spine2": "UpperChest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightUpLeg": "RightUpperLeg",
+    "RightLeg": "RightLowerLeg",
+    "RightFoot": "RightFoot",
+    "RightShoulder": "RightShoulder",
+    "RightArm": "RightUpperArm",
+    "RightForeArm": "RightLowerArm",
+    "RightHand": "RightHand",
+    "LeftUpLeg": "LeftUpperLeg",
+    "LeftLeg": "LeftLowerLeg",
+    "LeftFoot": "LeftFoot",
+    "LeftShoulder": "LeftShoulder",
+    "LeftArm": "LeftUpperArm",
+    "LeftForeArm": "LeftLowerArm",
+    "LeftHand": "LeftHand"
+  }
+}
