@@ -1,4 +1,7 @@
-"""Prévisualisation : squelette 3D + courbes d'un joint, avec curseur de frame et lecture."""
+"""Prévisualisation : squelette 3D + courbes d'un joint, curseur de frame, lecture.
+
+Mode comparaison : set_data(resultat, reference=source, decalage=s) superpose la source en gris.
+"""
 from __future__ import annotations
 
 import tkinter as tk
@@ -24,10 +27,13 @@ class PreviewPanel(ttk.Frame):
 
     def __init__(self, master):
         super().__init__(master)
-        self.data = None            # MocapData reçu
-        self.vue = None             # MocapData affiché (avec ou sans doigts)
+        self.data = self.ref = None     # MocapData reçu / MocapData de référence (source)
+        self.decalage = 0.0             # temps source (s) de la frame 0 de data
+        self.vue = self.vref = None     # versions affichées (avec ou sans doigts)
         self.sq: Squelette | None = None
-        self.cache: dict = {}       # doigts(bool) -> (vue, squelette)
+        self.sref: Squelette | None = None
+        self.os_ref = None
+        self.cache: dict = {}           # doigts(bool) -> (vue, sq, vref, sref)
         self.frame = -1
         self.playing = False
         self._job = None
@@ -66,25 +72,30 @@ class PreviewPanel(ttk.Frame):
 
     # ------------------------------------------------------------ données
 
-    def set_data(self, data) -> None:
-        """Affiche un nouveau mouvement (ou vide l'aperçu si data est None)."""
+    def set_data(self, data, reference=None, decalage: float = 0.0) -> None:
+        """Affiche un mouvement (None = vide). reference : mouvement de comparaison, en gris."""
         self.stop()
-        self.data, self.cache, self.frame, self.sq, self.vue = data, {}, -1, None, None
+        self.data, self.ref, self.decalage = data, reference, decalage
+        self.cache, self.frame = {}, -1
+        self.sq = self.sref = self.vue = self.vref = self.os_ref = None
         if data is None:
             self._vide()
         else:
             self._rebuild()
 
     def _rebuild(self) -> None:
-        """Recalcule le squelette (avec ou sans doigts) et redessine tout."""
+        """Recalcule les squelettes (avec ou sans doigts) et redessine tout."""
         if self.data is None:
             return
         self.stop()
         cle = self.doigts.get()
         if cle not in self.cache:
             vue = self.data if cle else remove_fingers(self.data)
-            self.cache[cle] = (vue, Squelette(vue))
-        self.vue, self.sq = self.cache[cle]
+            vref = None
+            if self.ref is not None:
+                vref = self.ref if cle else remove_fingers(self.ref)
+            self.cache[cle] = (vue, Squelette(vue), vref, Squelette(vref) if vref else None)
+        self.vue, self.sq, self.vref, self.sref = self.cache[cle]
         choix = curve_choices(self.vue)
         self.combo["values"] = choix
         if self.choix.get() not in choix:
@@ -124,9 +135,13 @@ class PreviewPanel(ttk.Frame):
         self.canvas.draw_idle()
 
     def _scene(self) -> None:
-        """(Re)crée les objets 3D : os et articulations."""
+        """(Re)crée les objets 3D : source en gris (dessous), os et articulations."""
         self.ax3.clear()
         self._style3d()
+        if self.sref is not None:
+            self.os_ref = Line3DCollection(self.sref.segments(0), colors=DISCRET,
+                                           linewidths=1.2, alpha=0.7)
+            self.ax3.add_collection3d(self.os_ref)
         self.os = Line3DCollection(self.sq.segments(0), colors=VIOLET, linewidths=2)
         self.ax3.add_collection3d(self.os)
         (self.pts,) = self.ax3.plot([], [], [], "o", color=BLEU, ms=3)
@@ -136,6 +151,14 @@ class PreviewPanel(ttk.Frame):
         ax.clear()
         self._style2d()
         t = np.arange(self.vue.n_frames) * self.vue.frame_time
+        if self.vref is not None:                       # source : gris pointillé, alignée en temps
+            tr = np.arange(self.vref.n_frames) * self.vref.frame_time - self.decalage
+            try:
+                for k, (_, y) in enumerate(channel_curves(self.vref, self.choix.get())):
+                    ax.plot(tr, y, lw=0.8, ls="--", color=DISCRET, alpha=0.8,
+                            label="source" if k == 0 else None)
+            except ValueError:
+                pass
         for (nom, y), c in zip(channel_curves(self.vue, self.choix.get()), TEINTES):
             ax.plot(t, y, lw=1, color=c, label=nom)
         ax.set_xlim(0, max(t[-1], self.vue.frame_time))
@@ -160,6 +183,11 @@ class PreviewPanel(ttk.Frame):
 
     # ------------------------------------------------------------ curseur
 
+    def _frame_ref(self, i: int) -> int:
+        """Frame de la source au même instant que la frame i du résultat."""
+        t = i * self.vue.frame_time + self.decalage
+        return int(min(max(round(t / self.vref.frame_time), 0), self.vref.n_frames - 1))
+
     def show(self, i: int) -> None:
         """Affiche la frame i (squelette, curseur des courbes, texte)."""
         if self.sq is None or i == self.frame:
@@ -168,6 +196,8 @@ class PreviewPanel(ttk.Frame):
         p = self.sq.points(i)
         self.os.set_segments(self.sq.segments(i))
         self.pts.set_data_3d(p[:, 0], p[:, 1], p[:, 2])
+        if self.os_ref is not None:
+            self.os_ref.set_segments(self.sref.segments(self._frame_ref(i)))
         t = i * self.vue.frame_time
         self.curseur.set_xdata([t, t])
         self.info.configure(text=f"frame {i + 1}/{self.vue.n_frames} · {t:.2f} s")

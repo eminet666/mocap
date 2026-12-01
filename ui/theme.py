@@ -68,3 +68,13 @@ def apply_theme(root: tk.Misc) -> None:
     s.configure("Horizontal.TScale", background=c["violet"], troughcolor=c["panneau2"],
                 bordercolor=c["fond"], lightcolor=c["violet"], darkcolor=c["violet"])
     s.map("Horizontal.TScale", background=[("active", c["bleu"])])
+    # Cases et champs numériques sur fond « panneau »
+    s.configure("Panneau.TCheckbutton", background=c["panneau"], foreground=c["texte"],
+                focuscolor=c["panneau"])
+    s.map("Panneau.TCheckbutton", background=[("active", c["panneau"])],
+          foreground=[("active", c["violet"])],
+          indicatorcolor=[("selected", c["violet"]), ("!selected", c["panneau2"])])
+    s.configure("TSpinbox", fieldbackground=c["panneau2"], background=c["panneau2"],
+                foreground=c["texte"], insertcolor=c["texte"], arrowcolor=c["texte"],
+                bordercolor=c["bordure"])
+    s.map("TSpinbox", background=[("active", c["violet"])])

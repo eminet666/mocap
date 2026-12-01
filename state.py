@@ -10,20 +10,43 @@ from processing import remove_fingers
 
 
 class Session:
-    """Données chargées ; les abonnés (fonctions sans argument) sont prévenus à chaque changement."""
+    """Données chargées (source) et résultat des traitements (traite).
+
+    Deux listes d'abonnés (fonctions sans argument) : changement de source, changement de traité.
+    Charger une nouvelle source remet le traité à None.
+    """
 
     def __init__(self):
         self.source: MocapData | None = None
         self.path: Path | None = None
+        self.traite: MocapData | None = None
+        self.decalage: float = 0.0              # secondes de source avant la frame 0 du traité
         self._listeners: list = []
+        self._listeners_traite: list = []
 
     def subscribe(self, callback) -> None:
+        """Prévenu à chaque nouvelle source."""
         self._listeners.append(callback)
+
+    def subscribe_traite(self, callback) -> None:
+        """Prévenu à chaque nouveau résultat de traitement (ou réinitialisation)."""
+        self._listeners_traite.append(callback)
 
     def set_source(self, data: MocapData, path) -> None:
         self.source, self.path = data, Path(path)
+        self.traite, self.decalage = None, 0.0
         for callback in list(self._listeners):
             callback()
+
+    def set_traite(self, data: MocapData | None, decalage: float = 0.0) -> None:
+        self.traite, self.decalage = data, decalage
+        for callback in list(self._listeners_traite):
+            callback()
+
+    @property
+    def courant(self) -> MocapData | None:
+        """Ce qu'il faut exporter : le traité s'il existe, sinon la source."""
+        return self.traite if self.traite is not None else self.source
 
 
 def supported_formats() -> list:

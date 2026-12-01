@@ -38,7 +38,12 @@ class LogPanel(ttk.Frame):
         for nom, (_, couleur) in NIVEAUX.items():
             self.text.tag_configure(nom, foreground=COULEURS[couleur])
         self._queue: queue.Queue = queue.Queue()
+        self._listeners: list = []
         self._drain()
+
+    def subscribe(self, callback) -> None:
+        """callback(niveau, message) est appelé (thread Tkinter) pour chaque ligne affichée."""
+        self._listeners.append(callback)
 
     def log(self, niveau: str, message: str) -> None:
         """Ajoute une ligne (niveau : info, ok, avert ou erreur). Utilisable depuis un thread."""
@@ -70,6 +75,8 @@ class LogPanel(ttk.Frame):
             self.text.insert("end", message.replace("\n", "\n" + " " * 18) + "\n")
             self.text.configure(state="disabled")
             self.text.see("end")
+            for callback in list(self._listeners):
+                callback(niveau, message)
         try:
             self.after(100, self._drain)
         except tk.TclError:                 # fenêtre fermée
