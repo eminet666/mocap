@@ -1,0 +1,10 @@
+TEST TOUCH DESIGNER
+TouchDesigner : test du sens « avant »
+
+Dans l'onglet Exporter : cible TouchDesigner, CSV, positions monde cochées, Excel français décoché, nom danse_td.
+Dans TouchDesigner, crée une Table DAT nommée csv dans /project1, et mets le chemin du CSV dans son paramètre File.
+Crée un Geometry COMP, entre dedans, supprime le tore, ajoute un Script SOP (avec le drapeau d'affichage), puis colle mocap_csv_sop.py dans son DAT de callbacks.
+À l'extérieur : ajoute une Wireframe MAT et assigne-la à la Geometry (paramètre Material). Ajoute une Camera COMP (tz = 5, ty = 1), puis un Render TOP.
+Regarde le Render TOP : tu dois voir un squelette debout d'environ 1,7 m qui danse. Dis-moi s'il est de face ou de dos par rapport à la caméra.
+
+Mon hypothèse, non vérifiée : dans TouchDesigner (comme dans glTF), les personnages regardent plutôt vers +Z, donc vers la caméra par défaut. Notre profil met l'avant à −Z, donc tu verrais probablement le danseur de dos. Si c'est le cas, on passe l'avant à +Z dans conversion.py. C'est une ligne.

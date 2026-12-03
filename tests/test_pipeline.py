@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 
 from importers import load_mocap
+from orientation import cap_depart
 from pipeline import Reglages, decalage, decrire, executer
 from processing import remove_fingers
 
@@ -43,6 +44,11 @@ def main(chemin: str) -> None:
     out = executer(src, Reglages(os=("RightArm",)))
     assert len(out.joints) == len(corps.joints) - 3
     assert not {"RightArm", "RightForeArm", "RightHand"} & set(out.names) and "LeftArm" in out.names
+
+    # 5b. orientation du départ : après recadrage, c'est la nouvelle frame 0 qui est orientée
+    out = executer(src, Reglages(recadrer=True, debut=100, fin=300, orienter=True, cap=0.0))
+    assert abs((cap_depart(out) + 180) % 360 - 180) < 1e-6 and out.n_frames == 200
+    assert "orientation du départ (cap 0°)" in decrire(Reglages(orienter=True))
 
     # 6. tout ensemble + erreurs + source intacte
     out = executer(src, Reglages(recadrer=True, debut=100, fin=300, os=("LeftArm",), fps=12, lissage_s=0.1))

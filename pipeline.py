@@ -1,6 +1,6 @@
 """Chaîne de traitements de l'onglet Traiter (logique pure, sans Tkinter).
 
-Ordre fixe : recadrage -> suppression d'os -> fps -> lissage.
+Ordre fixe : recadrage -> orientation -> suppression d'os -> fps -> lissage.
 """
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass
 
 from model import MocapData
+from orientation import orienter
 from processing import remove_fingers, remove_joints, set_fps, smooth, trim
 
 log = logging.getLogger("mocap.pipeline")
@@ -20,6 +21,8 @@ class Reglages:
     recadrer: bool = False
     debut: int = 0                  # première frame gardée (incluse)
     fin: int | None = None          # dernière frame (exclue), None = jusqu'à la fin
+    orienter: bool = False          # tourner le mouvement pour que la frame 0 regarde vers l'avant
+    cap: float = 0.0                # cap voulu à la frame 0 en degrés (0 = avant natif)
     doigts: bool = True             # supprimer les doigts (mains conservées)
     os: tuple = ()                  # autres os à supprimer (avec leurs descendants)
     fps: float | None = None        # nouveau fps, None = inchangé
@@ -40,6 +43,8 @@ def executer(data: MocapData, r: Reglages) -> MocapData:
     out = data
     if r.recadrer:
         out = _etape(f"recadrage {r.debut}→{r.fin}", trim, out, r.debut, r.fin)
+    if r.orienter:
+        out = _etape(f"orientation du départ (cap {r.cap:g}°)", orienter, out, r.cap)
     if r.doigts:
         out = _etape("suppression des doigts", remove_fingers, out)
     if r.os:
@@ -57,6 +62,8 @@ def decrire(r: Reglages) -> list:
     etapes = []
     if r.recadrer:
         etapes.append(f"recadrage {r.debut}→{r.fin}")
+    if r.orienter:
+        etapes.append(f"orientation du départ (cap {r.cap:g}°)")
     if r.doigts:
         etapes.append("suppression des doigts")
     if r.os:

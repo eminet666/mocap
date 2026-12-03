@@ -35,6 +35,7 @@ class ProcessTab(ttk.Frame):
         self.busy = False
         self.v_recadre = tk.BooleanVar(value=False)
         self.v_debut, self.v_fin = tk.StringVar(value="0"), tk.StringVar(value="")
+        self.v_orient, self.v_cap = tk.BooleanVar(value=False), tk.StringVar(value="0")
         self.v_doigts = tk.BooleanVar(value=True)
         self.v_fps_on, self.v_fps = tk.BooleanVar(value=False), tk.StringVar(value="")
         self.v_liss_on, self.v_liss = tk.BooleanVar(value=False), tk.StringVar(value="0.10")
@@ -48,12 +49,15 @@ class ProcessTab(ttk.Frame):
         self._champ(g, "Début", self.v_debut, (0, 10**6), 1)
         self._champ(g, "Fin (exclue)", self.v_fin, (1, 10**6), 1)
 
+        self._case(g, "Orienter le départ vers l'avant", self.v_orient, haut=10)
+        self._champ(g, "Cap voulu (°)", self.v_cap, (-180, 180), 5)
+
         self._case(g, "Supprimer les doigts (mains gardées)", self.v_doigts, haut=10)
         ttk.Label(g, text="Autres os à supprimer (avec leurs enfants) :",
                   style="PanneauDiscret.TLabel").pack(anchor="w", pady=(6, 2))
         cadre = ttk.Frame(g, style="Panneau.TFrame")
         cadre.pack(fill="x")
-        self.liste = tk.Listbox(cadre, selectmode="extended", height=8, exportselection=False,
+        self.liste = tk.Listbox(cadre, selectmode="extended", height=6, exportselection=False,
                                 bg=COULEURS["panneau2"], fg=COULEURS["texte"], bd=0,
                                 highlightthickness=0, activestyle="none",
                                 selectbackground=COULEURS["violet"], selectforeground="#ffffff")
@@ -134,10 +138,13 @@ class ProcessTab(ttk.Frame):
         recadre = self.v_recadre.get()
         debut = _nombre(self.v_debut.get(), "Début", True) if recadre else 0
         fin = _nombre(self.v_fin.get(), "Fin", True) if recadre else None
+        orient = self.v_orient.get()
+        cap = _nombre(self.v_cap.get(), "Cap voulu") if orient else 0.0
         fps = _nombre(self.v_fps.get(), "FPS") if self.v_fps_on.get() else None
         liss = _nombre(self.v_liss.get(), "Écart-type") if self.v_liss_on.get() else 0.0
         noms = tuple(self.liste.get(i) for i in self.liste.curselection())
-        return Reglages(recadrer=recadre, debut=debut, fin=fin, doigts=self.v_doigts.get(),
+        return Reglages(recadrer=recadre, debut=debut, fin=fin, orienter=orient, cap=cap,
+                        doigts=self.v_doigts.get(),
                         os=noms, fps=fps, lissage_s=liss)
 
     def appliquer(self) -> None:
