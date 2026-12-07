@@ -111,4 +111,4 @@ Les autres (`test_preview_data`, `test_orientation`, `test_fbx_blender`…) suiv
 - FBX : Blender donne aux os terminaux (pieds, mains) la longueur de leur parent. Sans effet sur le mouvement,
   Unity Humanoid fonctionne.
 - Orientation et échelle dans **Unreal** et sens « avant » dans **TouchDesigner** : à vérifier.
-- Entrée : `.bvh` uniquement pour l'instant (`.fbx` et `.blend` prévus : un module par format dans `importers\`).
+- Entrée : `.bvh` uniquement, issus du système mocap d'origine.
